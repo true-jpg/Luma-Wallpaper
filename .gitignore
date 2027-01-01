@@ -1,0 +1,8 @@
+/source/Luma.exe
+/source/*.o
+/source/imports.s
+/source/stubs.s
+/source/layout.ld
+/source/check
+/source/states
+__pycache__/
