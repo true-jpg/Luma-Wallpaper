@@ -1,0 +1,21 @@
+Development environment: x86-64 Debian, GCC 14, GNU binutils 2.44
+with i386pep emulation and Python 3. Use a writable source directory.
+The Windows executable is freestanding and uses the Win64 calling
+convention. build.py reads win.h for DLL imports and assembles resources
+and the four 1280x720 BGRA frames into the executable.
+
+Build
+    python3 build.py
+    python3 verify.py
+    objdump -p Luma.exe
+
+Linux controller tests (mock services)
+    ASAN_OPTIONS=detect_leaks=0 python3 states.py
+
+Linux renderer checks with libcairo.so.2 and a UTF-8 locale
+    gcc -O1 -fsanitize=address,undefined check.c -l:libcairo.so.2 -o check
+    ASAN_OPTIONS=detect_leaks=0 ./check > ui.bgra
+    ASAN_OPTIONS=detect_leaks=0 ./check demo | ffmpeg -f rawvideo -s 1280x720 -pix_fmt bgra -r 24 -i - -c:v libx264 -pix_fmt yuv420p demo.mp4
+
+ui.bgra is 962 x 608, ignore the alpha channel. Cairo replaces Windows
+text drawing in this test. The tests do not run the Windows executable.
